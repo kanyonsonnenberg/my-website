@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Loader</title>
+<style>
+body{background:#0a0907;color:#efe7d3;font-family:Georgia,serif;margin:0;padding:1.5rem;text-align:center}
+h1{color:#c9a24a;font-family:Arial,sans-serif}
+a{color:#e3c06a}
+label{margin:0 .5rem}
+input,select{font-size:1.1rem;padding:.4rem;background:#15130e;color:#efe7d3;border:1px solid #c9a24a;width:7rem}
+button{font-size:1.1rem;padding:.5rem 1.2rem;background:#c9a24a;color:#0a0907;border:0;cursor:pointer;margin-top:1rem}
+#bar{display:flex;align-items:center;justify-content:center;margin:2.5rem auto 1rem;min-height:170px}
+.sleeve{width:60px;height:14px;background:#888}
+.shaft{width:140px;height:8px;background:#aaa}
+.plate{width:18px;margin:0 2px;border-radius:3px;display:flex;align-items:center;justify-content:center;font:bold 11px Arial;color:#0a0907}
+#msg{min-height:3rem;font-size:1.2rem}
+</style>
+</head>
+<body>
+<h1>Plate Loader</h1>
+<p>Enter your target weight and see exactly which plates go on each side.</p>
+<label>Target (lb) <input id="t" type="number" value="225" min="0" step="2.5"></label>
+<label>Bar <select id="b"><option value="45">45 lb</option><option value="35">35 lb</option><option value="15">15 lb</option></select></label>
+<br><button id="go">Load the bar</button>
+<div id="bar"></div>
+<div id="msg"></div>
+<p><a href="scratch.html">Back to my page</a> | <a href="index.html">Résumé</a></p>
+<script>
+var PLATES=[{w:45,h:170,c:"#c0392b"},{w:35,h:150,c:"#d4a017"},{w:25,h:125,c:"#2e86c1"},{w:10,h:95,c:"#27ae60"},{w:5,h:75,c:"#ddd"},{w:2.5,h:55,c:"#aaa"}];
+function build(){
+ var bar=Number(document.getElementById("b").value),t=Number(document.getElementById("t").value);
+ var side=(t-bar)/2,msg=document.getElementById("msg"),el=document.getElementById("bar");
+ el.innerHTML="";
+ if(isNaN(t)||side<0){msg.textContent="Target must be at least the bar weight ("+bar+" lb).";return;}
+ var used=[],left=side;
+ PLATES.forEach(function(p){while(left>=p.w){used.push(p);left-=p.w;}});
+ function plates(list){return list.map(function(p){var d=document.createElement("div");d.className="plate";d.style.height=p.h+"px";d.style.background=p.c;d.textContent=p.w;return d;});}
+ var l=used.slice().reverse();
+ plates(l).forEach(function(d){el.appendChild(d);});
+ var s1=document.createElement("div");s1.className="sleeve";el.appendChild(s1);
+ var sh=document.createElement("div");sh.className="shaft";el.appendChild(sh);
+ var s2=document.createElement("div");s2.className="sleeve";el.appendChild(s2);
+ plates(used).forEach(function(d){el.appendChild(d);});
+ var txt=used.length?"Each side: "+used.map(function(p){return p.w;}).join(" + ")+" lb":"Just the bar.";
+ if(left>0)txt+=". Closest loadable weight is "+(t-left*2)+" lb ("+left*2+" lb short).";
+ msg.textContent=txt;
+}
+document.getElementById("go").onclick=build;build();
+</script>
+</body>
+</html>
